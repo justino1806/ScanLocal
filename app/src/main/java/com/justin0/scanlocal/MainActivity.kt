@@ -1,6 +1,7 @@
 package com.justin0.scanlocal
 
 import android.os.Bundle
+import android.text.format.Formatter.formatFileSize
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -19,6 +20,8 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.justin0.scanlocal.data.local.ScanDocumentEntity
 import com.justin0.scanlocal.data.local.ScanLocalDatabase
 import com.justin0.scanlocal.scanner.DocumentScannerHelper
+import com.justin0.scanlocal.ui.components.DeletePdfBottomSheet
+import com.justin0.scanlocal.ui.components.PdfOptionsBottomSheet
 import com.justin0.scanlocal.ui.components.ScanDocUi
 import com.justin0.scanlocal.ui.components.SourceBottomSheet
 import com.justin0.scanlocal.ui.screens.HomeScreen
@@ -28,6 +31,7 @@ import com.justin0.scanlocal.ui.theme.ScanLocalTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -92,6 +96,9 @@ class MainActivity : ComponentActivity() {
 
                     }
                 }
+                var targetDocument by remember { mutableStateOf<ScanDocumentEntity?>(null) }
+                var showOptionsSheet by remember { mutableStateOf(false) }
+                var showDeleteSheet by remember { mutableStateOf(false) }
                 val currentDoc = readerDocument
                 if (currentDoc != null) {
                     BackHandler { readerDocument = null }
@@ -100,7 +107,8 @@ class MainActivity : ComponentActivity() {
                         document = currentDoc,
                         onBackClick = { readerDocument = null },
                         onMoreClick = {
-                            Toast.makeText(this, "Mais opções em breve", Toast.LENGTH_SHORT).show()
+                            targetDocument = entities.firstOrNull { it.filePath == currentDoc.file.absolutePath }
+                            showOptionsSheet = true
                         },
                         onShareClick = {
                             Toast.makeText(this, "Compartilhar em breve", Toast.LENGTH_SHORT).show()
@@ -112,14 +120,9 @@ class MainActivity : ComponentActivity() {
                             Toast.makeText(this, "Renomear em breve", Toast.LENGTH_SHORT).show()
                         },
                         onDeleteClick = {
-                            lifecycleScope.launch(Dispatchers.IO) {
-                                currentDoc.file.delete()
-                                db.scanDocumentDao().deleteById(currentDoc.id)
-                                withContext(Dispatchers.Main) {
-                                    readerDocument = null
-                                }
-                            }
-
+                            targetDocument = entities.firstOrNull { it.filePath == currentDoc.file.absolutePath }
+                            showOptionsSheet = false
+                            showDeleteSheet = true
                         }
                     )
                 }else{
@@ -141,7 +144,60 @@ class MainActivity : ComponentActivity() {
                             )
                         },
                         onDocumentMoreClick = { doc ->
-                            Toast.makeText(this, "Opções de ${doc.title}", Toast.LENGTH_SHORT).show()
+                            targetDocument = entities.firstOrNull { it.id == doc.id }
+                            showOptionsSheet = true
+                        }
+                    )
+                }
+
+//                var targetDocument by remember { mutableStateOf<ScanDocumentEntity?>(null) }
+//                var showOptionsSheet by remember { mutableStateOf(false) }
+//                var showDeleteSheet by remember { mutableStateOf(false) }
+
+                val activeTarget = targetDocument
+                if (showOptionsSheet && activeTarget != null) {
+                    PdfOptionsBottomSheet(
+                        documentTitle = activeTarget.title,
+                        onRenameClick = {
+                            showOptionsSheet = false
+                            // proximo
+                        },
+                        onDeleteClick = {
+                            showOptionsSheet = false
+                            showDeleteSheet = true
+                        },
+                        onExportClick = {
+                            showOptionsSheet = false
+                            //proximo
+                        },
+                        onDismiss = {
+                            showOptionsSheet = false
+                            //Proximo
+                        }
+                    )
+                }
+
+                if (showDeleteSheet && activeTarget != null) {
+                    DeletePdfBottomSheet(
+                        documentTitle = activeTarget.title,
+                        onConfirmDelete = {
+                            val docToDelete = activeTarget
+                            lifecycleScope.launch(Dispatchers.IO) {
+                                runCatching { File(docToDelete.filePath).delete() }
+                                db.scanDocumentDao().deleteById(docToDelete.id)
+                                withContext(Dispatchers.Main) {
+                                    if (readerDocument?.file?.absolutePath == docToDelete.filePath) {
+                                        readerDocument = null
+                                    }
+                                    targetDocument = null
+                                    showOptionsSheet = false
+                                    showDeleteSheet = false
+                                }
+                            }
+                        },
+                        onDismiss = {
+                            showDeleteSheet = false
+                            targetDocument = null
                         }
                     )
                 }

@@ -81,7 +81,7 @@ fun ScanTopBar(
             if (showMenu) {
                 IconButton(onClick = onMenuClick) {
                     Icon(
-                        imageVector = Icons.Outlined.Menu,
+                        painter = painterResource(id = R.drawable.sort),
                         contentDescription = "Ordenar ou opções",
                         tint = TextPrimary
                     )
