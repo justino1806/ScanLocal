@@ -118,10 +118,7 @@ fun DeletePdfBottomSheet(
                 }
 
                 Button(
-                    onClick = {
-                        onDismiss()
-                        onConfirmDelete()
-                    },
+                    onClick = onConfirmDelete,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(

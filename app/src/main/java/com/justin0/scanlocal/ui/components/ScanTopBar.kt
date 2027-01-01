@@ -59,12 +59,6 @@ fun ScanTopBar(
                         tint = Color.Unspecified,
                         modifier = Modifier.padding(7.dp)
                     )
-                    /*Icon(
-                        imageVector = Icons.Outlined.CropFree,
-                        contentDescription = null,
-                        tint = AccentBlue,
-                        modifier = Modifier.padding(7.dp)
-                    )*/
                 }
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(

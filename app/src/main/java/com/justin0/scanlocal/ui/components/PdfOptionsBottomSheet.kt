@@ -102,10 +102,7 @@ fun PdfOptionsBottomSheet(
                 title = "Renomear",
                 subtitle = "Alterar o nome do arquivo",
                 tint = TextPrimary,
-                onClick = {
-                    onDismiss()
-                    onRenameClick()
-                }
+                onClick = onRenameClick
             )
 
             OptionActionCard(
@@ -113,10 +110,7 @@ fun PdfOptionsBottomSheet(
                 title = "Exportar",
                 subtitle = "Salvar uma cópia no dispositivo",
                 tint = TextPrimary,
-                onClick = {
-                    onDismiss()
-                    onExportClick()
-                }
+                onClick = onExportClick
             )
 
             OptionActionCard(
@@ -124,10 +118,7 @@ fun PdfOptionsBottomSheet(
                 title = "Excluir",
                 subtitle = "Remover da biblioteca local",
                 tint = DangerRed,
-                onClick = {
-                    onDismiss()
-                    onDeleteClick()
-                }
+                onClick = onDeleteClick
             )
         }
     }

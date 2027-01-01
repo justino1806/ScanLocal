@@ -17,6 +17,9 @@ interface ScanDocumentDao {
     @Query("UPDATE scan_documents SET title = :title WHERE id = :id")
     suspend fun updateTitle(id: Long, title: String)
 
+    @Query("SELECT * FROM scan_documents WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): ScanDocumentEntity?
+
     @Query("DELETE FROM scan_documents WHERE id = :id")
     suspend fun deleteById(id: Long)
 }
